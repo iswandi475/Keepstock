@@ -1,92 +1,97 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111111"><title>Aktifkan Notifikasi KeepStock</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Aktifkan Notifikasi KeepStock</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}.card{width:100%;max-width:420px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:20px;padding:24px;box-shadow:0 12px 40px #0008}.mark{color:#ffe000;font-weight:1000;font-size:13px;letter-spacing:1px}.title{font-size:23px;font-weight:900;margin:12px 0 8px}.desc{color:#bbb;font-size:13px;line-height:1.6}.btn{width:100%;border:0;border-radius:12px;background:#ffe000;color:#111;font-weight:1000;padding:15px;margin-top:20px;font-size:14px}.status{font-size:12px;line-height:1.6;color:#ddd;background:#292929;padding:12px;border-radius:10px;margin-top:14px;overflow-wrap:anywhere}.small{color:#888;font-size:10px;line-height:1.5;margin-top:16px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}.card{width:100%;max-width:420px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:20px;padding:24px;box-shadow:0 12px 40px #0008}.mark{color:#ffe000;font-weight:1000;font-size:13px;letter-spacing:1px}.title{font-size:23px;font-weight:900;margin:12px 0 8px}.desc{color:#bbb;font-size:13px;line-height:1.6}.btn{width:100%;border:0;border-radius:12px;background:#ffe000;color:#111;font-weight:1000;padding:15px;margin-top:20px;font-size:14px}.btn:disabled{opacity:.65}.status{font-size:12px;line-height:1.6;color:#ddd;background:#292929;padding:12px;border-radius:10px;margin-top:14px;overflow-wrap:anywhere}.small{color:#888;font-size:10px;line-height:1.5;margin-top:16px}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
 </head>
 <body>
 <main class="card">
   <div class="mark">KEEPSTOCK • PUSH NOTIFICATION</div>
   <div class="title">Perbarui Pendaftaran Notifikasi</div>
-  <div class="desc">Perangkat akan memperbarui token Web Push Firebase, lalu mengirim token terbaru ke KeepStock. Kredensial Service Account tidak diminta atau disimpan di halaman ini.</div>
+  <div class="desc">Halaman ini menggunakan Service Worker PWA KeepStock yang sudah ada dan memperbarui token Firebase tanpa menghapus token lama terlebih dahulu.</div>
   <button class="btn" id="activate">PERBARUI NOTIFIKASI</button>
   <div class="status" id="status">Tekan tombol untuk memperbarui pendaftaran notifikasi perangkat ini.</div>
-  <div class="small">Gunakan halaman ini dari tombol Pengaturan KeepStock agar token dapat dikirim kembali ke akun yang sedang login.</div>
+  <div class="small">Jalankan dari tombol Pengaturan KeepStock agar token dikirim kembali ke akun yang sedang login.</div>
 </main>
-<script>
-(function(){
-  'use strict';
-  const nonce=new URLSearchParams(location.search).get('nonce')||'';
-  const config={
-    apiKey:'AIzaSyD6zg0qXv7AD0aL9QvjCWlwm5KXj5dDYqc',
-    authDomain:'keepstock-notification.firebaseapp.com',
-    projectId:'keepstock-notification',
-    storageBucket:'keepstock-notification.firebasestorage.app',
-    messagingSenderId:'63682229463',
-    appId:'1:63682229463:web:e9d9204d6a239b86cdac92'
-  };
-  const vapid='BJXdUOdKGBHn9pL5VX0Z2LArAe4cVp8Xh0rDngFqfEIxqaz-OyPjOCAUgUCjHw4WW7wH3In96jGXNhBswq_R7PI';
-  const status=document.getElementById('status');
-  const button=document.getElementById('activate');
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js';
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging.js';
 
-  function fail(message){
-    status.textContent='Gagal: '+message;
-    try{
-      if(window.opener&&!window.opener.closed){
-        window.opener.postMessage({type:'KS_FCM_BRIDGE_ERROR',nonce:nonce,message:String(message)},'*');
-      }
-    }catch(e){}
-  }
+const nonce = new URLSearchParams(location.search).get('nonce') || '';
+const config = {
+  apiKey: 'AIzaSyD6zg0qXv7AD0aL9QvjCWlwm5KXj5dDYqc',
+  authDomain: 'keepstock-notification.firebaseapp.com',
+  projectId: 'keepstock-notification',
+  storageBucket: 'keepstock-notification.firebasestorage.app',
+  messagingSenderId: '63682229463',
+  appId: '1:63682229463:web:e9d9204d6a239b86cdac92'
+};
+const vapidKey = 'BJXdUOdKGBHn9pL5VX0Z2LArAe4cVp8Xh0rDngFqfEIxqaz-OyPjOCAUgUCjHw4WW7wH3In96jGXNhBswq_R7PI';
+const statusEl = document.getElementById('status');
+const button = document.getElementById('activate');
 
-  button.addEventListener('click',async function(){
-    button.disabled=true;
-    button.textContent='MEMPROSES...';
-    try{
-      if(!nonce)throw new Error('Kode penghubung tidak ditemukan. Tutup halaman ini dan buka lagi dari Pengaturan KeepStock.');
-      if(!window.opener||window.opener.closed)throw new Error('Halaman KeepStock utama tidak ditemukan. Mulai aktivasi dari menu Pengaturan aplikasi.');
-      if(!('Notification'in window)||!('serviceWorker'in navigator))throw new Error('Browser tidak mendukung Web Push. Gunakan Chrome Android.');
-      if(!window.isSecureContext)throw new Error('HTTPS diperlukan untuk notifikasi.');
-
-      status.textContent='Memeriksa izin notifikasi...';
-      const permission=await Notification.requestPermission();
-      if(permission!=='granted')throw new Error('Izin notifikasi belum diberikan.');
-
-      if(!firebase.apps.length)firebase.initializeApp(config);
-      const messaging=firebase.messaging();
-
-      status.textContent='Memastikan Service Worker KeepStock aktif...';
-      const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-      await registration.update();
-      await navigator.serviceWorker.ready;
-      if(!registration.active)throw new Error('Service Worker belum aktif. Muat ulang halaman lalu coba lagi.');
-
-      // Hapus token/subscription FCM lama pada perangkat ini saja, lalu buat ulang
-      // menggunakan VAPID Public Key yang sekarang terpasang di Firebase.
-      status.textContent='Menghapus pendaftaran push lama pada perangkat ini...';
-      const deleted=await messaging.deleteToken();
-      status.textContent='Membuat pendaftaran Web Push baru...';
-      const token=await messaging.getToken({vapidKey:vapid,serviceWorkerRegistration:registration});
-      if(!token)throw new Error('Firebase tidak mengembalikan token perangkat.');
-
-      status.textContent='Mengirim token terbaru ke KeepStock...';
-      window.opener.postMessage({type:'KS_FCM_TOKEN',nonce:nonce,token:token},'*');
-      status.textContent='Token terbaru berhasil dibuat dan dikirim ke KeepStock. Tunggu konfirmasi di halaman KeepStock.';
-      button.textContent='TOKEN DIPERBARUI';
-      button.disabled=true;
-      // Keep bridge open briefly so the user can read the result; opener handles server registration.
-      setTimeout(function(){try{window.close();}catch(e){}},2500);
-    }catch(e){
-      fail(e&&e.message||e);
-      button.disabled=false;
-      button.textContent='COBA LAGI';
+function reportFailure(message) {
+  statusEl.textContent = 'Gagal: ' + message;
+  try {
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({ type: 'KS_FCM_BRIDGE_ERROR', nonce, message: String(message) }, '*');
     }
-  });
-})();
+  } catch (_) {}
+}
+
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  button.textContent = 'MEMPROSES...';
+  try {
+    if (!nonce) throw new Error('Kode penghubung tidak ditemukan. Tutup halaman ini dan buka lagi dari Pengaturan KeepStock.');
+    if (!window.opener || window.opener.closed) throw new Error('Halaman KeepStock utama tidak ditemukan. Mulai aktivasi dari menu Pengaturan aplikasi.');
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) throw new Error('Browser tidak mendukung Web Push. Gunakan Chrome Android.');
+    if (!window.isSecureContext) throw new Error('HTTPS diperlukan untuk notifikasi.');
+
+    statusEl.textContent = 'Memeriksa izin notifikasi...';
+    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (permission !== 'granted') throw new Error('Izin notifikasi belum diberikan.');
+
+    statusEl.textContent = 'Memeriksa dukungan Firebase Messaging...';
+    if (!(await isSupported())) throw new Error('Browser tidak memenuhi persyaratan Firebase Web Messaging.');
+
+    statusEl.textContent = 'Mendaftarkan Service Worker KeepStock...';
+    const swUrl = new URL('./sw.js', location.href);
+    const swScope = new URL('./', location.href);
+    const registration = await navigator.serviceWorker.register(swUrl.href, { scope: swScope.pathname });
+    await navigator.serviceWorker.ready;
+    if (!registration || !registration.active) throw new Error('Service Worker KeepStock belum aktif. Muat ulang halaman dan coba lagi.');
+    if (registration.scope !== swScope.href) throw new Error('Scope Service Worker tidak sesuai: ' + registration.scope);
+
+    statusEl.textContent = 'Menghubungkan Firebase ke Service Worker: ' + registration.scope;
+    const app = getApps().length ? getApps()[0] : initializeApp(config);
+    const messaging = getMessaging(app);
+
+    // Explicit registration is mandatory on GitHub Pages project sites.
+    // Do not let Firebase fall back to /firebase-messaging-sw.js at the domain root.
+    const token = await getToken(messaging, {
+      vapidKey,
+      serviceWorkerRegistration: registration
+    });
+    if (!token) throw new Error('Firebase tidak mengembalikan token perangkat.');
+
+    statusEl.textContent = 'Token baru berhasil dibuat. Mengirim token ke KeepStock...';
+    window.opener.postMessage({ type: 'KS_FCM_TOKEN', nonce, token }, '*');
+    statusEl.textContent = 'Token dikirim ke KeepStock. Tunggu konfirmasi pendaftaran pada aplikasi.';
+    button.textContent = 'TOKEN TERKIRIM';
+    button.disabled = true;
+    setTimeout(() => { try { window.close(); } catch (_) {} }, 3000);
+  } catch (error) {
+    reportFailure(error && error.message ? error.message : error);
+    button.disabled = false;
+    button.textContent = 'COBA LAGI';
+  }
+});
 </script>
 </body>
 </html>
