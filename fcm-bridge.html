@@ -21,7 +21,7 @@
 const PROJECT='keepstock-notification';
 const nonce=new URLSearchParams(location.search).get('nonce')||'';
 const config={apiKey:'AIzaSyD6zg0qXv7AD0aL9QvjCWlwm5KXj5dDYqc',authDomain:'keepstock-notification.firebaseapp.com',projectId:'keepstock-notification',storageBucket:'keepstock-notification.firebasestorage.app',messagingSenderId:'63682229463',appId:'1:63682229463:web:e9d9204d6a239b86cdac92'};
-const vapid='BJXdUOdKGBnH9pL5VX0Z2LArAe4cVp8Xh0rDngFqfEIxqaz-OyPjOCAUgUCjHw4WW7wH3In96jGXNhBswq_R7PI';
+const vapid='BJXdUOdKGBHn9pL5VX0Z2LArAe4cVp8Xh0rDngFqfEIxqaz-OyPjOCAUgUCjHw4WW7wH3In96jGXNhBswq_R7PI';
 const status=document.getElementById('status'),button=document.getElementById('activate');
 function fail(message){status.textContent='Gagal: '+message;try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'KS_FCM_BRIDGE_ERROR',nonce:nonce,message:String(message)},'*');}catch(e){}}
 button.addEventListener('click',async function(){
