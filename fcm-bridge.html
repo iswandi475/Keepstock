@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111"><title>Aktifkan Notifikasi KeepStock</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}.card{width:100%;max-width:420px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:20px;padding:24px;box-shadow:0 12px 40px #0008}.mark{color:#ffe000;font-weight:1000;font-size:13px;letter-spacing:1px}.title{font-size:23px;font-weight:900;margin:12px 0 8px}.desc{color:#bbb;font-size:13px;line-height:1.6}.btn{width:100%;border:0;border-radius:12px;background:#ffe000;color:#111;font-weight:1000;padding:15px;margin-top:20px;font-size:14px}.status{font-size:12px;line-height:1.6;color:#ddd;background:#292929;padding:12px;border-radius:10px;margin-top:14px;overflow-wrap:anywhere}.small{color:#888;font-size:10px;line-height:1.5;margin-top:16px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
+</head><body><main class="card">
+<div class="mark">KEEPSTOCK • PUSH NOTIFICATION</div><div class="title">Aktifkan Notifikasi</div>
+<div class="desc">Izinkan notifikasi agar pengumuman Admin dan pengingat refill dapat diterima meskipun aplikasi KeepStock tidak sedang dibuka.</div>
+<button class="btn" id="activate">AKTIFKAN NOTIFIKASI</button>
+<div class="status" id="status">Tekan tombol di atas untuk mengaktifkan notifikasi pada perangkat ini.</div>
+<div class="small">Halaman ini hanya mendaftarkan perangkat. Kredensial Service Account tidak pernah diminta atau disimpan di sini.</div>
+</main>
+<script>
+(function(){
+'use strict';
+const PROJECT='keepstock-notification';
+const nonce=new URLSearchParams(location.search).get('nonce')||'';
+const config={apiKey:'AIzaSyD6zg0qXv7AD0aL9QvjCWlwm5KXj5dDYqc',authDomain:'keepstock-notification.firebaseapp.com',projectId:'keepstock-notification',storageBucket:'keepstock-notification.firebasestorage.app',messagingSenderId:'63682229463',appId:'1:63682229463:web:e9d9204d6a239b86cdac92'};
+const vapid='BJXdUOdKGBnH9pL5VX0Z2LArAe4cVp8Xh0rDngFqfEIxqaz-OyPjOCAUgUCjHw4WW7wH3In96jGXNhBswq_R7PI';
+const status=document.getElementById('status'),button=document.getElementById('activate');
+function fail(message){status.textContent='Gagal: '+message;try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'KS_FCM_BRIDGE_ERROR',nonce:nonce,message:String(message)},'*');}catch(e){}}
+button.addEventListener('click',async function(){
+ button.disabled=true;button.textContent='MEMPROSES...';
+ try{
+  if(!nonce)throw new Error('Kode penghubung tidak ditemukan. Tutup halaman ini dan coba lagi dari aplikasi.');
+  if(!window.opener||window.opener.closed)throw new Error('Halaman KeepStock utama tidak ditemukan. Buka aktivasi dari menu Pengaturan aplikasi.');
+  if(!('Notification'in window)||!('serviceWorker'in navigator))throw new Error('Browser tidak mendukung Web Push. Gunakan Chrome Android.');
+  if(!window.isSecureContext)throw new Error('HTTPS diperlukan untuk notifikasi.');
+  const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Izin notifikasi tidak diberikan.');
+  status.textContent='Mendaftarkan service worker di GitHub Pages...';
+  const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js',{scope:'./'});
+  if(!firebase.apps.length)firebase.initializeApp(config);
+  const messaging=firebase.messaging();
+  status.textContent='Mengambil token Firebase...';
+  const token=await messaging.getToken({vapidKey:vapid,serviceWorkerRegistration:registration});
+  if(!token)throw new Error('Firebase tidak mengembalikan token perangkat.');
+  window.opener.postMessage({type:'KS_FCM_TOKEN',nonce:nonce,token:token},'*');
+  status.textContent='Berhasil. Token dikirim ke KeepStock. Halaman ini akan ditutup.';
+  button.textContent='BERHASIL';
+  setTimeout(function(){window.close();},1200);
+ }catch(e){fail(e&&e.message||e);button.disabled=false;button.textContent='COBA LAGI';}
+});
+})();
+</script></body></html>
