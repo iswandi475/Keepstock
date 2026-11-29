@@ -262,12 +262,16 @@ button.addEventListener('click', async () => {
 
     const messaging = getMessaging(app);
 
-    setStatus('Meminta token Firebase menggunakan sw.js KeepStock...');
+setStatus('Memperbarui langganan Firebase lama...');
 
-    const token = await getToken(messaging, {
-      vapidKey,
-      serviceWorkerRegistration: registration
-    });
+await deleteToken(messaging);
+
+setStatus('Membuat token baru dengan VAPID KeepStock...');
+
+const token = await getToken(messaging, {
+  vapidKey,
+  serviceWorkerRegistration: registration
+});
 
     if (!token) {
       throw new Error('Firebase tidak mengembalikan token perangkat.');
