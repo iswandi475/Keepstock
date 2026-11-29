@@ -6,93 +6,44 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
 <title>Aktifkan Notifikasi KeepStock</title>
-
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  background:#111;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  display:grid;
-  place-items:center;
-  padding:20px
+  margin:0;min-height:100vh;background:#111;color:#fff;
+  font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px
 }
 .card{
-  width:100%;
-  max-width:420px;
-  background:#1b1b1b;
-  border:1px solid #3a3a3a;
-  border-radius:20px;
-  padding:24px;
+  width:100%;max-width:420px;background:#1b1b1b;
+  border:1px solid #3a3a3a;border-radius:20px;padding:24px;
   box-shadow:0 12px 40px #0008
 }
-.mark{
-  color:#ffe000;
-  font-weight:1000;
-  font-size:13px;
-  letter-spacing:1px
-}
-.title{
-  font-size:23px;
-  font-weight:900;
-  margin:12px 0 8px
-}
-.desc{
-  color:#bbb;
-  font-size:13px;
-  line-height:1.6
-}
+.mark{color:#ffe000;font-weight:1000;font-size:13px;letter-spacing:1px}
+.title{font-size:23px;font-weight:900;margin:12px 0 8px}
+.desc{color:#bbb;font-size:13px;line-height:1.6}
 .btn{
-  width:100%;
-  border:0;
-  border-radius:12px;
-  background:#ffe000;
-  color:#111;
-  font-weight:1000;
-  padding:15px;
-  margin-top:20px;
-  font-size:14px
+  width:100%;border:0;border-radius:12px;background:#ffe000;
+  color:#111;font-weight:1000;padding:15px;margin-top:20px;font-size:14px
 }
 .btn:disabled{opacity:.65}
 .status{
-  font-size:12px;
-  line-height:1.6;
-  color:#ddd;
-  background:#292929;
-  padding:12px;
-  border-radius:10px;
-  margin-top:14px;
-  overflow-wrap:anywhere
+  font-size:12px;line-height:1.6;color:#ddd;background:#292929;
+  padding:12px;border-radius:10px;margin-top:14px;overflow-wrap:anywhere
 }
-.small{
-  color:#888;
-  font-size:10px;
-  line-height:1.5;
-  margin-top:16px
-}
+.small{color:#888;font-size:10px;line-height:1.5;margin-top:16px}
 </style>
 </head>
-
 <body>
 <main class="card">
   <div class="mark">KEEPSTOCK • PUSH NOTIFICATION</div>
   <div class="title">Perbarui Pendaftaran Notifikasi</div>
-
   <div class="desc">
     Halaman ini memperbarui token Firebase menggunakan
     Service Worker PWA KeepStock yang sudah ada.
   </div>
-
-  <button class="btn" id="activate">
-    PERBARUI NOTIFIKASI
-  </button>
-
+  <button class="btn" id="activate">PERBARUI NOTIFIKASI</button>
   <div class="status" id="status">
     Tekan tombol untuk memperbarui pendaftaran notifikasi perangkat ini.
   </div>
-
   <div class="small">
     Jalankan dari tombol Pengaturan KeepStock agar token dikirim kembali
     ke akun yang sedang login.
@@ -108,6 +59,7 @@ import {
 import {
   getMessaging,
   getToken,
+  deleteToken,
   isSupported
 } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging.js';
 
@@ -129,7 +81,7 @@ const statusEl = document.getElementById('status');
 const button = document.getElementById('activate');
 
 function setStatus(message) {
-  if (statusEl) statusEl.textContent = message;
+  statusEl.textContent = message;
 }
 
 function reportFailure(message) {
@@ -159,7 +111,6 @@ function waitForActivation(registration) {
     if (!worker) {
       registration.addEventListener('updatefound', () => {
         worker = registration.installing || registration.waiting;
-
         if (worker) watchWorker(worker);
         else if (registration.active) resolve(registration.active);
       }, { once: true });
@@ -191,10 +142,6 @@ function waitForActivation(registration) {
       checkState();
     }
   });
-}
-
-if (!button || !statusEl) {
-  throw new Error('Elemen tombol atau status tidak ditemukan.');
 }
 
 button.addEventListener('click', async () => {
@@ -247,7 +194,6 @@ button.addEventListener('click', async () => {
     }
 
     setStatus('Menunggu Service Worker aktif...');
-
     await waitForActivation(registration);
 
     if (!registration.active) {
@@ -262,16 +208,16 @@ button.addEventListener('click', async () => {
 
     const messaging = getMessaging(app);
 
-setStatus('Memperbarui langganan Firebase lama...');
+    setStatus('Menghapus token Firebase lama...');
 
-await deleteToken(messaging);
+    await deleteToken(messaging);
 
-setStatus('Membuat token baru dengan VAPID KeepStock...');
+    setStatus('Membuat token baru menggunakan VAPID KeepStock...');
 
-const token = await getToken(messaging, {
-  vapidKey,
-  serviceWorkerRegistration: registration
-});
+    const token = await getToken(messaging, {
+      vapidKey,
+      serviceWorkerRegistration: registration
+    });
 
     if (!token) {
       throw new Error('Firebase tidak mengembalikan token perangkat.');
