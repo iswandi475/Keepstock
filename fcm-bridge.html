@@ -78,7 +78,6 @@ body{
 <body>
 <main class="card">
   <div class="mark">KEEPSTOCK • PUSH NOTIFICATION</div>
-
   <div class="title">Perbarui Pendaftaran Notifikasi</div>
 
   <div class="desc">
@@ -109,7 +108,6 @@ import {
 import {
   getMessaging,
   getToken,
-  deleteToken,
   isSupported
 } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging.js';
 
@@ -130,8 +128,12 @@ const vapidKey =
 const statusEl = document.getElementById('status');
 const button = document.getElementById('activate');
 
+function setStatus(message) {
+  if (statusEl) statusEl.textContent = message;
+}
+
 function reportFailure(message) {
-  statusEl.textContent = 'Gagal: ' + message;
+  setStatus('Gagal: ' + message);
 
   try {
     if (window.opener && !window.opener.closed) {
@@ -144,77 +146,115 @@ function reportFailure(message) {
   } catch (_) {}
 }
 
+function waitForActivation(registration) {
+  return new Promise((resolve, reject) => {
+    if (registration.active &&
+        registration.active.state === 'activated') {
+      resolve(registration.active);
+      return;
+    }
+
+    let worker = registration.installing || registration.waiting;
+
+    if (!worker) {
+      registration.addEventListener('updatefound', () => {
+        worker = registration.installing || registration.waiting;
+
+        if (worker) watchWorker(worker);
+        else if (registration.active) resolve(registration.active);
+      }, { once: true });
+
+      if (registration.active) resolve(registration.active);
+      return;
+    }
+
+    watchWorker(worker);
+
+    function watchWorker(sw) {
+      if (!sw || typeof sw.addEventListener !== 'function') {
+        if (registration.active) resolve(registration.active);
+        else reject(new Error('Worker tidak ditemukan.'));
+        return;
+      }
+
+      function checkState() {
+        if (sw.state === 'activated') {
+          sw.removeEventListener('statechange', checkState);
+          resolve(sw);
+        } else if (sw.state === 'redundant') {
+          sw.removeEventListener('statechange', checkState);
+          reject(new Error('Service Worker gagal diaktifkan.'));
+        }
+      }
+
+      sw.addEventListener('statechange', checkState);
+      checkState();
+    }
+  });
+}
+
+if (!button || !statusEl) {
+  throw new Error('Elemen tombol atau status tidak ditemukan.');
+}
+
 button.addEventListener('click', async () => {
   button.disabled = true;
   button.textContent = 'MEMPROSES...';
 
   try {
     if (!nonce) {
-      throw new Error(
-        'Kode penghubung tidak ditemukan. Buka kembali dari Pengaturan KeepStock.'
-      );
+      throw new Error('Kode penghubung tidak ditemukan. Buka dari Pengaturan KeepStock.');
     }
 
     if (!window.opener || window.opener.closed) {
-      throw new Error(
-        'Halaman KeepStock utama tidak ditemukan. Mulai aktivasi dari aplikasi.'
-      );
+      throw new Error('Halaman KeepStock utama tidak ditemukan.');
     }
 
-    if (!('Notification' in window) ||
+    if (!window.isSecureContext ||
+        !('Notification' in window) ||
         !('serviceWorker' in navigator)) {
-      throw new Error('Browser tidak mendukung Web Push.');
+      throw new Error('Browser tidak mendukung Web Push atau HTTPS.');
     }
 
-    if (!window.isSecureContext) {
-      throw new Error('HTTPS diperlukan untuk notifikasi.');
-    }
+    setStatus('Memeriksa izin notifikasi...');
 
-    statusEl.textContent = 'Memeriksa izin notifikasi...';
-
-    const permission =
-      Notification.permission === 'granted'
-        ? 'granted'
-        : await Notification.requestPermission();
+    const permission = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
 
     if (permission !== 'granted') {
       throw new Error('Izin notifikasi belum diberikan.');
     }
 
-    statusEl.textContent = 'Memeriksa dukungan Firebase...';
+    setStatus('Memeriksa dukungan Firebase...');
 
     if (!(await isSupported())) {
-      throw new Error(
-        'Browser tidak memenuhi persyaratan Firebase Web Messaging.'
-      );
+      throw new Error('Browser tidak memenuhi persyaratan Firebase Messaging.');
     }
 
-    statusEl.textContent =
-      'Mendaftarkan Service Worker KeepStock...';
+    setStatus('Mendaftarkan Service Worker KeepStock...');
 
     const swUrl = new URL('./sw.js', location.href);
-    const swScope = new URL('./', location.href);
+    const scopeUrl = new URL('./', location.href);
 
     const registration = await navigator.serviceWorker.register(
       swUrl.href,
-      { scope: swScope.pathname }
+      { scope: scopeUrl.pathname }
     );
 
-    await navigator.serviceWorker.ready;
-
-    if (!registration || !registration.active) {
-      throw new Error(
-        'Service Worker KeepStock belum aktif. Muat ulang halaman.'
-      );
+    if (registration.scope !== scopeUrl.href) {
+      throw new Error('Scope Service Worker tidak sesuai: ' + registration.scope);
     }
 
-    if (registration.scope !== swScope.href) {
-      throw new Error(
-        'Scope Service Worker tidak sesuai: ' + registration.scope
-      );
+    setStatus('Menunggu Service Worker aktif...');
+
+    await waitForActivation(registration);
+
+    if (!registration.active) {
+      throw new Error('Service Worker KeepStock belum aktif.');
     }
 
-    statusEl.textContent = 'Menghubungkan Firebase...';
+    setStatus('Menghubungkan Firebase...');
 
     const app = getApps().length
       ? getApps()[0]
@@ -222,31 +262,18 @@ button.addEventListener('click', async () => {
 
     const messaging = getMessaging(app);
 
-    // Hapus token FCM lama pada perangkat ini.
-    // Jika penghapusan gagal, proses dihentikan agar tidak
-    // menggunakan token lama secara tidak sengaja.
-    statusEl.textContent = 'Menghapus token FCM lama...';
+    setStatus('Meminta token Firebase menggunakan sw.js KeepStock...');
 
-    const deleted = await deleteToken(messaging);
-
-    statusEl.textContent = deleted
-      ? 'Token lama berhasil dihapus. Membuat token baru...'
-      : 'Tidak ada token lama. Membuat token baru...';
-
-    // Buat token baru dengan VAPID key aktif.
     const token = await getToken(messaging, {
       vapidKey,
       serviceWorkerRegistration: registration
     });
 
     if (!token) {
-      throw new Error(
-        'Firebase tidak mengembalikan token perangkat.'
-      );
+      throw new Error('Firebase tidak mengembalikan token perangkat.');
     }
 
-    statusEl.textContent =
-      'Token baru berhasil dibuat. Mengirim token ke KeepStock...';
+    setStatus('Token berhasil dibuat. Mengirim ke KeepStock...');
 
     window.opener.postMessage({
       type: 'KS_FCM_TOKEN',
@@ -254,23 +281,17 @@ button.addEventListener('click', async () => {
       token
     }, '*');
 
-    statusEl.textContent =
-      'Token berhasil dikirim. Tunggu konfirmasi dari KeepStock.';
+    setStatus('Token berhasil dikirim. Tunggu konfirmasi dari KeepStock.');
 
     button.textContent = 'TOKEN TERKIRIM';
     button.disabled = true;
 
     setTimeout(() => {
-      try {
-        window.close();
-      } catch (_) {}
+      try { window.close(); } catch (_) {}
     }, 3000);
 
   } catch (error) {
-    reportFailure(
-      error && error.message ? error.message : error
-    );
-
+    reportFailure(error && error.message ? error.message : error);
     button.disabled = false;
     button.textContent = 'COBA LAGI';
   }
