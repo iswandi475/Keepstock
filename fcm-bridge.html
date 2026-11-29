@@ -6,47 +6,97 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
 <title>Aktifkan Notifikasi KeepStock</title>
+
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;min-height:100vh;background:#111;color:#fff;
-  font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px
+  margin:0;
+  min-height:100vh;
+  background:#111;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  display:grid;
+  place-items:center;
+  padding:20px
 }
 .card{
-  width:100%;max-width:420px;background:#1b1b1b;
-  border:1px solid #3a3a3a;border-radius:20px;padding:24px;
+  width:100%;
+  max-width:420px;
+  background:#1b1b1b;
+  border:1px solid #3a3a3a;
+  border-radius:20px;
+  padding:24px;
   box-shadow:0 12px 40px #0008
 }
-.mark{color:#ffe000;font-weight:1000;font-size:13px;letter-spacing:1px}
-.title{font-size:23px;font-weight:900;margin:12px 0 8px}
-.desc{color:#bbb;font-size:13px;line-height:1.6}
+.mark{
+  color:#ffe000;
+  font-weight:1000;
+  font-size:13px;
+  letter-spacing:1px
+}
+.title{
+  font-size:23px;
+  font-weight:900;
+  margin:12px 0 8px
+}
+.desc{
+  color:#bbb;
+  font-size:13px;
+  line-height:1.6
+}
 .btn{
-  width:100%;border:0;border-radius:12px;background:#ffe000;
-  color:#111;font-weight:1000;padding:15px;margin-top:20px;font-size:14px
+  width:100%;
+  border:0;
+  border-radius:12px;
+  background:#ffe000;
+  color:#111;
+  font-weight:1000;
+  padding:15px;
+  margin-top:20px;
+  font-size:14px
 }
 .btn:disabled{opacity:.65}
 .status{
-  font-size:12px;line-height:1.6;color:#ddd;background:#292929;
-  padding:12px;border-radius:10px;margin-top:14px;overflow-wrap:anywhere
+  font-size:12px;
+  line-height:1.6;
+  color:#ddd;
+  background:#292929;
+  padding:12px;
+  border-radius:10px;
+  margin-top:14px;
+  overflow-wrap:anywhere
 }
-.small{color:#888;font-size:10px;line-height:1.5;margin-top:16px}
+.small{
+  color:#888;
+  font-size:10px;
+  line-height:1.5;
+  margin-top:16px
+}
 </style>
 </head>
+
 <body>
 <main class="card">
   <div class="mark">KEEPSTOCK • PUSH NOTIFICATION</div>
-  <div class="title">Perbarui Pendaftaran Notifikasi</div>
+
+  <div class="title">Aktifkan Notifikasi KeepStock</div>
+
   <div class="desc">
-    Halaman ini memperbarui token Firebase menggunakan
-    Service Worker PWA KeepStock yang sudah ada.
+    Pendaftaran Firebase menggunakan Service Worker
+    PWA KeepStock yang sudah ada.
   </div>
-  <button class="btn" id="activate">PERBARUI NOTIFIKASI</button>
+
+  <button class="btn" id="activate">
+    AKTIFKAN NOTIFIKASI
+  </button>
+
   <div class="status" id="status">
-    Tekan tombol untuk memperbarui pendaftaran notifikasi perangkat ini.
+    Tekan tombol untuk mendaftarkan notifikasi perangkat ini.
   </div>
+
   <div class="small">
-    Jalankan dari tombol Pengaturan KeepStock agar token dikirim kembali
-    ke akun yang sedang login.
+    Jalankan dari tombol Pengaturan KeepStock agar token
+    dikirim kembali ke akun yang sedang login.
   </div>
 </main>
 
@@ -59,7 +109,6 @@ import {
 import {
   getMessaging,
   getToken,
-  deleteToken,
   isSupported
 } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging.js';
 
@@ -91,7 +140,7 @@ function reportFailure(message) {
     if (window.opener && !window.opener.closed) {
       window.opener.postMessage({
         type: 'KS_FCM_BRIDGE_ERROR',
-        nonce,
+        nonce: nonce,
         message: String(message)
       }, '*');
     }
@@ -109,13 +158,18 @@ function waitForActivation(registration) {
     let worker = registration.installing || registration.waiting;
 
     if (!worker) {
+      if (registration.active) {
+        resolve(registration.active);
+        return;
+      }
+
       registration.addEventListener('updatefound', () => {
         worker = registration.installing || registration.waiting;
+
         if (worker) watchWorker(worker);
         else if (registration.active) resolve(registration.active);
       }, { once: true });
 
-      if (registration.active) resolve(registration.active);
       return;
     }
 
@@ -150,7 +204,9 @@ button.addEventListener('click', async () => {
 
   try {
     if (!nonce) {
-      throw new Error('Kode penghubung tidak ditemukan. Buka dari Pengaturan KeepStock.');
+      throw new Error(
+        'Kode penghubung tidak ditemukan. Buka dari Pengaturan KeepStock.'
+      );
     }
 
     if (!window.opener || window.opener.closed) {
@@ -176,7 +232,9 @@ button.addEventListener('click', async () => {
     setStatus('Memeriksa dukungan Firebase...');
 
     if (!(await isSupported())) {
-      throw new Error('Browser tidak memenuhi persyaratan Firebase Messaging.');
+      throw new Error(
+        'Browser tidak memenuhi persyaratan Firebase Messaging.'
+      );
     }
 
     setStatus('Mendaftarkan Service Worker KeepStock...');
@@ -190,10 +248,13 @@ button.addEventListener('click', async () => {
     );
 
     if (registration.scope !== scopeUrl.href) {
-      throw new Error('Scope Service Worker tidak sesuai: ' + registration.scope);
+      throw new Error(
+        'Scope Service Worker tidak sesuai: ' + registration.scope
+      );
     }
 
     setStatus('Menunggu Service Worker aktif...');
+
     await waitForActivation(registration);
 
     if (!registration.active) {
@@ -208,14 +269,10 @@ button.addEventListener('click', async () => {
 
     const messaging = getMessaging(app);
 
-    setStatus('Menghapus token Firebase lama...');
-
-    await deleteToken(messaging);
-
-    setStatus('Membuat token baru menggunakan VAPID KeepStock...');
+    setStatus('Membuat token Firebase menggunakan sw.js KeepStock...');
 
     const token = await getToken(messaging, {
-      vapidKey,
+      vapidKey: vapidKey,
       serviceWorkerRegistration: registration
     });
 
@@ -227,21 +284,28 @@ button.addEventListener('click', async () => {
 
     window.opener.postMessage({
       type: 'KS_FCM_TOKEN',
-      nonce,
-      token
+      nonce: nonce,
+      token: token
     }, '*');
 
-    setStatus('Token berhasil dikirim. Tunggu konfirmasi dari KeepStock.');
+    setStatus(
+      'Token berhasil dikirim. Menunggu konfirmasi KeepStock...'
+    );
 
     button.textContent = 'TOKEN TERKIRIM';
     button.disabled = true;
 
     setTimeout(() => {
-      try { window.close(); } catch (_) {}
+      try {
+        window.close();
+      } catch (_) {}
     }, 3000);
 
   } catch (error) {
-    reportFailure(error && error.message ? error.message : error);
+    reportFailure(
+      error && error.message ? error.message : error
+    );
+
     button.disabled = false;
     button.textContent = 'COBA LAGI';
   }
