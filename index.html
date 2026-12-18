@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KEEPSTOCK">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>KEEPSTOCK — Pilih Toko</title>
+<style>
+:root{--yellow:#ffe000;--bg:#111;--panel:#1b1b1b;--muted:#b9b9b9}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#fff}
+#chooser{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.wrap{width:min(100%,560px)}
+.brand{display:flex;align-items:center;gap:13px;margin-bottom:28px}
+.logo{width:50px;height:50px;border-radius:14px;background:var(--yellow);color:#111;display:grid;place-items:center;font-weight:900;font-size:28px}
+h1{font-size:27px;margin:0;letter-spacing:.3px}
+.sub{margin:5px 0 0;color:var(--muted);font-size:13px}
+.panel{background:var(--panel);border:1px solid #383838;border-radius:20px;padding:24px;box-shadow:0 18px 50px #0007}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--yellow)}
+h2{font-size:21px;margin:10px 0 7px}
+.desc{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 22px}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.store{appearance:none;width:100%;text-align:left;color:#fff;background:#252525;border:1px solid #484848;border-radius:15px;padding:19px;cursor:pointer;transition:.18s;text-decoration:none;display:block}
+.store:focus-visible,.store:hover{outline:none;border-color:var(--yellow);transform:translateY(-2px)}
+.code{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--yellow)}
+.name{font-size:25px;font-weight:800;margin:10px 0 4px}
+.detail{font-size:12px;color:var(--muted)}
+.open{display:flex;align-items:center;justify-content:space-between;margin-top:22px;font-size:13px;font-weight:700}
+.arrow{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--yellow);color:#111;font-size:21px}
+.note{font-size:11px;color:#888;text-align:center;line-height:1.5;margin:18px 3px 0}
+@media(max-width:430px){.stores{grid-template-columns:1fr}.panel{padding:20px}}
+#app{display:none;position:fixed;inset:0;width:100%;height:100%;background:#111;z-index:10}
+#app iframe{display:block;width:100%;height:100%;border:0;background:#111}
+</style>
+</head>
+<body>
+<main id="chooser">
+<div class="wrap">
+<header class="brand">
+<div class="logo">K</div>
+<div><h1>KEEPSTOCK</h1><p class="sub">Refill &amp; Store Management System</p></div>
+</header>
+<section class="panel">
+<div class="eyebrow">STORE ACCESS</div>
+<h2>Pilih toko untuk melanjutkan</h2>
+<p class="desc">Pilih toko sesuai lokasi operasional. Aplikasi akan dibuka memenuhi layar.</p>
+<div class="stores">
+<button class="store" type="button" data-store="XSBT">
+<div class="code">STORE 01</div><div class="name">XSBT</div>
+<div class="detail">KeepStock XSBT</div>
+<div class="open"><span>Buka aplikasi</span><span class="arrow">›</span></div>
+</button>
+<button class="store" type="button" data-store="XSBS">
+<div class="code">STORE 02</div><div class="name">XSBS</div>
+<div class="detail">KeepStock XSBS</div>
+<div class="open"><span>Buka aplikasi</span><span class="arrow">›</span></div>
+</button>
+</div>
+</section>
+<p class="note">Pastikan memilih toko yang benar sebelum login dan melakukan aktivitas operasional.</p>
+</div>
+</main>
+<section id="app" aria-label="Aplikasi KeepStock">
+<iframe id="appFrame" title="KeepStock" allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
+</section>
+<script>
+const APPS = {
+  XSBT: "https://script.google.com/macros/s/AKfycbwWjgy0gBgx8SMvXwlWe_aIbDw_WG4PAFmv_Le9WV3MnV6uyktmRD5W3iz97zcQxdhETg/exec",
+  XSBS: "https://script.google.com/macros/s/AKfycbz85dkHb-YdJ-25DobUjDBkmoPymjvHyOEaIgwzyXM-krGgr8hbRoncooK2z4udFCdS/exec"
+};
+const chooser = document.getElementById("chooser");
+const app = document.getElementById("app");
+const frame = document.getElementById("appFrame");
+
+function openStore(store) {
+  const target = APPS[store];
+  if (!target) return;
+  frame.src = target;
+  chooser.style.display = "none";
+  app.style.display = "block";
+  document.title = "KEEPSTOCK " + store;
+  history.pushState({keepstockStore: store}, "", "#" + store.toLowerCase());
+}
+
+document.querySelectorAll("[data-store]").forEach(button => {
+  button.addEventListener("click", () => openStore(button.dataset.store));
+});
+
+window.addEventListener("popstate", () => {
+  if (app.style.display === "block") {
+    frame.src = "about:blank";
+    app.style.display = "none";
+    chooser.style.display = "flex";
+    document.title = "KEEPSTOCK — Pilih Toko";
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW registration failed", err));
+  });
+}
+</script>
+</body>
+</html>
