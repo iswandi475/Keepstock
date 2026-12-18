@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>KeepStock — Pilih Toko</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#9fb0c6;--text:#f4f7fb;--accent:#f5a623;}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#1d3557 0,transparent 35%),linear-gradient(145deg,#08111f,#101827 65%,#17263b);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+.wrap{width:min(100%,760px)}
+.brand{display:flex;align-items:center;gap:13px;margin-bottom:28px}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ffc04d,#e58a00);display:grid;place-items:center;color:#172033;font-size:25px;font-weight:900;box-shadow:0 8px 28px #f5a62333}
+h1{font-size:clamp(25px,5vw,36px);margin:0;letter-spacing:-.7px}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.panel{background:#111c2eeF;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 24px 70px #0006}
+.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700}
+h2{font-size:21px;margin:10px 0 7px}
+.desc{margin:0 0 22px;color:var(--muted);line-height:1.55;font-size:14px}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.store{display:block;text-decoration:none;color:inherit;border:1px solid #34445b;background:linear-gradient(150deg,#1a2a40,#121d2e);border-radius:16px;padding:22px;transition:.18s ease}
+.store:hover,.store:focus-visible{transform:translateY(-3px);border-color:var(--accent);outline:none;box-shadow:0 12px 30px #0004}
+.code{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:1.5px}
+.name{font-size:23px;font-weight:800;margin:10px 0 5px}
+.detail{font-size:13px;color:var(--muted)}
+.open{display:flex;justify-content:space-between;align-items:center;margin-top:23px;font-size:13px;font-weight:700}
+.arrow{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f5a623;color:#152033;font-size:18px}
+.note{margin:20px 2px 0;color:#8293aa;font-size:11px;line-height:1.5;text-align:center}
+@media(max-width:520px){.stores{grid-template-columns:1fr}.store{padding:19px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <div class="logo">K</div>
+    <div><h1>KeepStock</h1><p class="sub">Sistem pengelolaan Keep Stock</p></div>
+  </header>
+  <section class="panel">
+    <div class="kicker">Store access</div>
+    <h2>Pilih toko untuk melanjutkan</h2>
+    <p class="desc">Pilih lingkungan toko yang sesuai. Setiap pilihan membuka aplikasi dan deployment masing-masing.</p>
+    <div class="stores">
+      <a class="store" href="https://script.google.com/macros/s/AKfycbwWjgy0gBgx8SMvXwlWe_aIbDw_WG4PAFmv_Le9WV3MnV6uyktmRD5W3iz97zcQxdhETg/exec" aria-label="Buka KeepStock XSBT">
+        <div class="code">STORE 01</div><div class="name">XSBT</div>
+        <div class="detail">KeepStock — XSBT</div>
+        <div class="open"><span>Buka aplikasi</span><span class="arrow">›</span></div>
+      </a>
+      <a class="store" href="https://script.google.com/macros/s/AKfycbz85dkHb-YdJ-25DobUjDBkmoPymjvHyOEaIgwzyXM-krGgr8hbRoncooK2z4udFCdS/exec" aria-label="Buka KeepStock XSBS">
+        <div class="code">STORE 02</div><div class="name">XSBS</div>
+        <div class="detail">KeepStock — XSBS</div>
+        <div class="open"><span>Buka aplikasi</span><span class="arrow">›</span></div>
+      </a>
+    </div>
+  </section>
+  <p class="note">Pastikan memilih toko yang benar sebelum login dan melakukan aktivitas operasional.</p>
+</main>
+</body>
+</html>
