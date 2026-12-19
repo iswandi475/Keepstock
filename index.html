@@ -12,31 +12,152 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>KEEPSTOCK — Pilih Toko</title>
 <style>
-:root{--yellow:#ffe000;--bg:#111;--panel:#1b1b1b;--muted:#b9b9b9}
+:root{
+  color-scheme:dark;
+  --yellow:#ffd900;
+  --yellow-2:#ffed58;
+  --bg:#080d17;
+  --panel:#111a29;
+  --panel-2:#182235;
+  --muted:#aeb8c9;
+  --line:rgba(255,255,255,.15);
+}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#fff}
-#chooser{width:100%;height:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-.wrap{width:min(100%,560px)}
-.brand{display:flex;align-items:center;gap:13px;margin-bottom:28px}
-.logo{width:50px;height:50px;border-radius:14px;background:var(--yellow);color:#111;display:grid;place-items:center;font-weight:900;font-size:28px}
-h1{font-size:27px;margin:0;letter-spacing:.3px}
-.sub{margin:5px 0 0;color:var(--muted);font-size:13px}
-.panel{background:var(--panel);border:1px solid #383838;border-radius:20px;padding:24px;box-shadow:0 18px 50px #0007}
-.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--yellow)}
-h2{font-size:21px;margin:10px 0 7px}
-.desc{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 22px}
-.stores{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.store{appearance:none;display:block;width:100%;text-align:left;color:#fff;background:#252525;border:1px solid #484848;border-radius:15px;padding:19px;cursor:pointer;transition:.18s}
-.store:focus-visible,.store:hover{outline:none;border-color:var(--yellow);transform:translateY(-2px)}
-.code{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--yellow)}
-.name{font-size:25px;font-weight:800;margin:10px 0 4px}
-.detail{font-size:12px;color:var(--muted)}
-.open{display:flex;align-items:center;justify-content:space-between;margin-top:22px;font-size:13px;font-weight:700}
-.arrow{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--yellow);color:#111;font-size:21px}
-.note{font-size:11px;color:#888;text-align:center;line-height:1.5;margin:18px 3px 0}
-@media(max-width:430px){.stores{grid-template-columns:1fr}.panel{padding:20px}}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:var(--bg);font-family:Inter,Arial,Helvetica,sans-serif;color:#f7f9ff
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,217,0,.10),transparent 34%),
+    linear-gradient(145deg,#090e18 0%,#0c1422 55%,#080d17 100%);
+}
+#chooser{
+  position:relative;width:100%;height:100%;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(18px,4vw,42px);overflow:auto;isolation:isolate
+}
+#chooser:before{
+  content:"";position:absolute;z-index:-1;left:-12%;top:-170px;width:72%;height:260px;
+  background:linear-gradient(110deg,#ffe600,#ffc900 65%,rgba(255,217,0,.15));
+  border-radius:0 0 55% 35%;transform:rotate(-7deg);filter:drop-shadow(0 18px 35px #ffd90022)
+}
+#chooser:after{
+  content:"";position:absolute;z-index:-1;inset:auto 0 0;height:170px;opacity:.28;
+  background:
+    linear-gradient(90deg,transparent 0 5%,#263248 5% 6%,transparent 6% 94%,#263248 94% 95%,transparent 95%),
+    repeating-linear-gradient(0deg,transparent 0 27px,#334158 28px 30px,transparent 31px 45px);
+  mask-image:linear-gradient(to top,#000,transparent)
+}
+.wrap{width:min(100%,760px);margin:auto;padding:22px 0}
+.brand{display:flex;align-items:center;gap:17px;margin:0 0 30px;padding:0 10px}
+.logo{
+  width:72px;height:72px;flex:0 0 72px;border-radius:22px;
+  background:linear-gradient(145deg,#fff000,#ffc900);color:#101522;
+  display:grid;place-items:center;font-weight:950;font-size:43px;
+  box-shadow:0 10px 30px #ffd90035,inset 0 1px 0 #ffffff8c
+}
+.brand-copy{min-width:0}
+h1{font-size:clamp(27px,5vw,42px);margin:0;letter-spacing:-1.5px;font-weight:850;line-height:1}
+h1 span{color:var(--yellow)}
+.sub{margin:8px 0 0;color:#c1cad8;font-size:clamp(12px,2vw,16px);letter-spacing:.1px}
+.panel{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,rgba(25,34,51,.97),rgba(12,19,31,.97));
+  border:1px solid rgba(255,255,255,.18);border-radius:30px;
+  padding:clamp(24px,4vw,42px);
+  box-shadow:0 24px 70px #0008,inset 0 1px 0 #ffffff12
+}
+.panel:before{
+  content:"";position:absolute;right:-55px;top:-75px;width:52%;height:125%;
+  background:
+    linear-gradient(145deg,transparent 15%,rgba(255,217,0,.07) 55%,rgba(255,217,0,.2)),
+    repeating-linear-gradient(90deg,transparent 0 42px,rgba(173,190,216,.08) 43px 47px,transparent 48px 80px);
+  transform:skewY(-12deg);pointer-events:none
+}
+.panel>*{position:relative}
+.eyebrow{font-size:13px;font-weight:850;letter-spacing:3px;color:var(--yellow)}
+h2{font-size:clamp(25px,4.6vw,38px);line-height:1.16;letter-spacing:-1px;margin:17px 0 12px;max-width:560px}
+h2 span{color:var(--yellow)}
+.desc{font-size:clamp(13px,2vw,16px);color:#bdc6d5;line-height:1.65;margin:0 0 28px;max-width:540px}
+.desc:after{content:"";display:block;width:66px;height:5px;border-radius:10px;background:var(--yellow);margin-top:20px}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.store{
+  position:relative;appearance:none;display:block;width:100%;min-width:0;text-align:left;color:#fff;
+  background:linear-gradient(145deg,rgba(34,45,65,.96),rgba(15,23,37,.98));
+  border:1px solid rgba(255,255,255,.2);border-left:3px solid var(--yellow);
+  border-radius:22px;padding:23px 21px;cursor:pointer;
+  box-shadow:0 12px 28px #0004,inset 0 1px 0 #ffffff12;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease
+}
+.store:before{
+  content:"";position:absolute;right:0;bottom:0;width:48%;height:42%;
+  background:linear-gradient(135deg,transparent,rgba(255,217,0,.10));
+  clip-path:polygon(35% 55%,100% 0,100% 100%,0 100%);pointer-events:none
+}
+.store:focus-visible,.store:hover{
+  outline:none;border-color:var(--yellow);transform:translateY(-4px);
+  box-shadow:0 18px 36px #0007,0 0 0 1px #ffd90055,inset 0 1px 0 #ffffff20
+}
+.store:active{transform:scale(.985)}
+.code{
+  display:inline-flex;align-items:center;min-height:30px;padding:5px 14px;border-radius:30px;
+  background:var(--yellow);color:#111827;font-size:11px;letter-spacing:1.1px;font-weight:900
+}
+.name{font-size:clamp(28px,4vw,38px);font-weight:850;letter-spacing:-.8px;margin:13px 0 4px}
+.detail{font-size:13px;color:#b9c3d2}
+.open{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:25px;padding-top:15px;border-top:1px solid rgba(255,255,255,.13);
+  font-size:14px;font-weight:800;color:var(--yellow)
+}
+.arrow{
+  display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:50%;
+  background:var(--yellow);color:#101522;font-size:25px;font-weight:800;
+  box-shadow:0 4px 16px #ffd90035
+}
+.note{
+  display:flex;align-items:center;gap:13px;
+  width:calc(100% - 42px);margin:22px auto 0;padding:15px 18px;
+  border:1px solid rgba(255,217,0,.55);border-radius:18px;
+  background:linear-gradient(100deg,rgba(255,217,0,.09),rgba(24,34,51,.88));
+  color:#d2d9e5;text-align:left;font-size:12px;line-height:1.55
+}
+.note:before{
+  content:"i";display:grid;place-items:center;flex:0 0 30px;height:30px;
+  border:2px solid var(--yellow);border-radius:50%;color:var(--yellow);
+  font-size:18px;font-weight:800;font-style:normal
+}
 #app{display:none;position:fixed;inset:0;width:100vw;height:100dvh;background:#111;z-index:9999;overflow:hidden}
 #app iframe{display:block;width:100%;height:100%;border:0;background:#111}
+@media(max-width:600px){
+  #chooser{align-items:flex-start;padding:20px 16px;min-height:100dvh}
+  .wrap{width:100%;padding:clamp(38px,10vh,90px) 0 22px}
+  .brand{gap:13px;margin-bottom:24px;padding:0 5px}
+  .logo{width:60px;height:60px;flex-basis:60px;border-radius:18px;font-size:36px}
+  h1{font-size:29px;letter-spacing:-1px}
+  .sub{font-size:12px}
+  .panel{padding:24px 19px;border-radius:25px}
+  h2{font-size:28px;margin-top:14px}
+  .desc{font-size:13px;margin-bottom:22px}
+  .stores{grid-template-columns:1fr;gap:13px}
+  .store{padding:19px 18px;border-radius:19px}
+  .name{font-size:30px;margin:10px 0 3px}
+  .open{margin-top:18px;padding-top:12px}
+  .note{width:calc(100% - 12px);margin-top:17px;padding:13px 14px;font-size:11px}
+}
+@media(max-height:760px) and (min-width:601px){
+  #chooser{align-items:flex-start}
+  .wrap{padding:18px 0}
+  .brand{margin-bottom:18px}
+  .panel{padding:24px}
+  .desc{margin-bottom:18px}
+  .store{padding:16px}
+  .open{margin-top:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{transition:none!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -44,22 +165,22 @@ h2{font-size:21px;margin:10px 0 7px}
 <div class="wrap">
 <header class="brand">
 <div class="logo">K</div>
-<div><h1>KEEPSTOCK</h1><p class="sub">Refill &amp; Store Management System</p></div>
+<div class="brand-copy"><h1>Keep<span>Stock</span></h1><p class="sub">Refill &amp; Store Management System</p></div>
 </header>
 <section class="panel">
 <div class="eyebrow">STORE ACCESS</div>
-<h2>Pilih toko untuk melanjutkan</h2>
+<h2>Pilih Toko untuk <span>Melanjutkan</span></h2>
 <p class="desc">Pilih toko sesuai lokasi operasional. Aplikasi akan dibuka memenuhi layar.</p>
 <div class="stores">
 <button class="store" type="button" data-store="XSBT">
 <div class="code">STORE 01</div><div class="name">XSBT</div>
 <div class="detail">KeepStock XSBT</div>
-<div class="open"><span>Buka aplikasi</span><span class="arrow">›</span></div>
+<div class="open"><span>Buka Aplikasi</span><span class="arrow">→</span></div>
 </button>
 <button class="store" type="button" data-store="XSBS">
 <div class="code">STORE 02</div><div class="name">XSBS</div>
 <div class="detail">KeepStock XSBS</div>
-<div class="open"><span>Buka aplikasi</span><span class="arrow">›</span></div>
+<div class="open"><span>Buka Aplikasi</span><span class="arrow">→</span></div>
 </button>
 </div>
 </section>
