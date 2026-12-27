@@ -1,4 +1,4 @@
-const CACHE="keepstock-pwa-v5";
+const CACHE="keepstock-pwa-v6";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 
 self.addEventListener("install", event => {
